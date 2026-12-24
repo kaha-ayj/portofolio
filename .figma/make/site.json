@@ -1,0 +1,11 @@
+{
+  "description": "Create a navy-themed portfolio template tailored for software engineering students to showcase projects, work experience, organizations, and competitions.",
+  "language": "id",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
