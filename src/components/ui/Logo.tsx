@@ -3,8 +3,9 @@ type LogoProps = {
 };
 
 /**
- * Ligatur KH shared-stem: batang kiri dipakai bersama oleh K dan H,
- * crossbar H keluar dari titik temu K. Geometri sama dengan public/favicon.svg.
+ * Monogram KH: batang kiri K menyatu dengan crossbar H, digambar dengan
+ * garis Warm White berujung bulat di atas bidang Deep Navy.
+ * Geometri sama dengan public/favicon.svg.
  */
 export default function Logo({ className = "" }: LogoProps) {
   return (
@@ -15,24 +16,15 @@ export default function Logo({ className = "" }: LogoProps) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect
-        width="32"
-        height="32"
-        rx="6"
-        fill="#062B43"
-        stroke="#639FC2"
-        strokeWidth="1.5"
-      />
+      <rect width="32" height="32" rx="4" fill="#062B43" />
 
-      <g stroke="#F4F1EA" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 6v20" />
-        <path d="M21.5 6L7 16" />
-        <path d="M7 16l14.5 10" />
-        <path d="M25 6v20" />
-        <path d="M7 16h18" />
+      <g stroke="#F4F1EA" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6.45 9.05v13.9" />
+        <path d="M25.55 9.05v13.9" />
+        <path d="M6.45 16h19.1" />
+        <path d="M6.45 16l11.88-6.95" />
+        <path d="M6.45 16l11.88 6.95" />
       </g>
-
-      <circle cx="30" cy="27" r="1.3" fill="#639FC2" />
     </svg>
   );
 }

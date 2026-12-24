@@ -11,7 +11,7 @@ export default function Hero() {
 
   return (
     <section id="tentang" className="relative overflow-hidden bg-warm-white text-deep-navy">
-      <div className="relative mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-14 px-6 pb-20 pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-36">
+      <div className="relative mx-auto grid min-h-[calc(100vh-5rem)] max-w-6xl items-center gap-14 px-6 pb-12 pt-32 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-8 lg:pb-16 lg:pt-36">
         <div className="relative z-10">
           <Reveal delay={0}>
             <div className="mb-7 inline-flex items-center gap-3 bg-deep-navy px-4 py-2.5 text-[11px] font-bold uppercase tracking-[.18em] text-warm-white">
@@ -115,14 +115,14 @@ export default function Hero() {
       </div>
 
       <div
-        className="relative overflow-hidden border-y-2 border-deep-navy bg-stone-blue py-3 sm:py-4"
+        className="relative overflow-hidden border-y-2 border-deep-navy bg-stone-blue py-2 sm:py-2.5"
         aria-hidden="true"
       >
-        <div className="marquee-track flex w-max items-center gap-6 whitespace-nowrap font-display text-2xl font-bold uppercase tracking-[-0.02em] text-deep-navy sm:gap-8 sm:text-4xl lg:text-5xl">
+        <div className="marquee-track flex w-max items-center gap-5 whitespace-nowrap font-display text-xl font-bold uppercase tracking-[-0.02em] text-deep-navy sm:gap-6 sm:text-3xl lg:text-4xl">
           {[...heroRoles, ...heroRoles].map((role, index) => (
-            <span key={`${role}-${index}`} className="flex items-center gap-6 sm:gap-8">
+            <span key={`${role}-${index}`} className="flex items-center gap-5 sm:gap-6">
               {role}
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-deep-navy sm:h-3 sm:w-3" />
+              <span className="inline-block h-2 w-2 rounded-full bg-deep-navy sm:h-2.5 sm:w-2.5" />
             </span>
           ))}
         </div>
