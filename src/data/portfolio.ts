@@ -203,7 +203,7 @@ export const skillGroups: SkillGroup[] = [
     id: "database",
     title: "Database",
     description: "Merancang dan mengelola data aplikasi.",
-    skills: ["MySQL", "PostgreSQL"],
+    skills: ["MySQL", "PostgreSQL", "Supabase"],
   },
   {
     id: "tools",
