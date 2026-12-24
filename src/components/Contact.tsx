@@ -20,10 +20,7 @@ type FormValues = {
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 
-type Status = "idle" | "sending" | "sent" | "error";
-
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${contact.email}`;
-const SEND_TIMEOUT_MS = 15000;
+type Status = "idle" | "opening" | "sent";
 
 const EMPTY_FORM: FormValues = { name: "", email: "", subject: "", message: "" };
 
@@ -62,9 +59,16 @@ export default function Contact() {
   const [copied, setCopied] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const copyTimer = useRef(0);
+  const statusTimer = useRef(0);
   const successRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(copyTimer.current);
+      window.clearTimeout(statusTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (status === "sent") successRef.current?.focus({ preventScroll: true });
@@ -76,7 +80,6 @@ export default function Contact() {
       if (!previous[field]) return previous;
       return { ...previous, [field]: undefined };
     });
-    if (status === "error") setStatus("idle");
   };
 
   const handleBlur = (field: keyof FormValues) => {
@@ -84,10 +87,8 @@ export default function Contact() {
     setErrors((previous) => ({ ...previous, [field]: nextErrors[field] }));
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (status === "sending") return;
 
     if (honeypot.trim().length > 0) {
       setStatus("sent");
@@ -103,48 +104,13 @@ export default function Contact() {
       return;
     }
 
-    const name = values.name.trim();
-    const email = values.email.trim();
-    const subject = values.subject.trim();
-    const message = values.message.trim();
+    const mailto = buildMailto(values);
+    setLastMailto(mailto);
+    setStatus("opening");
+    window.location.href = mailto;
 
-    setLastMailto(buildMailto(values));
-    setStatus("sending");
-
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
-
-    try {
-      const response = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          name,
-          email,
-          subject,
-          message,
-          _subject: `[Portofolio] ${subject}`,
-          _replyto: email,
-          _template: "table",
-          _captcha: "false",
-        }),
-      });
-
-      const data = (await response.json().catch(() => null)) as {
-        success?: string | boolean;
-      } | null;
-      const success = response.ok && (data?.success === true || data?.success === "true");
-
-      setStatus(success ? "sent" : "error");
-    } catch {
-      setStatus("error");
-    } finally {
-      window.clearTimeout(timeout);
-    }
+    window.clearTimeout(statusTimer.current);
+    statusTimer.current = window.setTimeout(() => setStatus("sent"), 700);
   };
 
   const copyEmail = async () => {
@@ -256,8 +222,8 @@ export default function Contact() {
 
               <div className="mt-auto flex items-start gap-3 border-2 border-dashed border-deep-navy/25 p-4 text-xs leading-6 text-deep-navy/70">
                 <span className="mt-2 h-2 w-2 shrink-0 bg-stone-blue" aria-hidden="true" />
-                Form kontak mengirim pesan langsung ke alamat email saya. Anda juga bisa
-                menghubungi lewat email atau GitHub di atas.
+                Form kontak akan membuka aplikasi email Anda dengan subjek dan isi pesan yang sudah
+                terisi otomatis.
               </div>
             </div>
           </Reveal>
@@ -274,29 +240,28 @@ export default function Contact() {
                     tabIndex={-1}
                     className="focus-silent mt-5 font-display text-2xl font-bold tracking-[-0.02em] outline-none"
                   >
-                    Pesan terkirim.
+                    Pesan siap dikirim.
                   </h3>
                   <p className="mt-3 max-w-sm text-sm leading-7 text-warm-white/70">
-                    Terima kasih{values.name.trim() ? `, ${values.name.trim()}` : ""}. Pesan Anda
-                    sudah terkirim ke{" "}
-                    <span className="font-semibold text-warm-white">{contact.email}</span>. Saya
-                    akan membalas melalui email yang Anda cantumkan.
+                    Aplikasi email Anda seharusnya sudah terbuka dengan pesan yang terisi. Tekan
+                    kirim di aplikasi email untuk mengirimkannya ke{" "}
+                    <span className="font-semibold text-warm-white">{contact.email}</span>.
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={resetForm}
-                      className="rounded-full bg-stone-blue px-5 py-2.5 text-sm font-semibold text-deep-navy transition hover:bg-warm-white hover:text-deep-navy active:scale-[.97]"
-                    >
-                      Tulis pesan baru
-                    </button>
                     <a
                       href={lastMailto || `mailto:${contact.email}`}
-                      className="inline-flex items-center gap-2 rounded-full border-2 border-warm-white/30 px-5 py-2.5 text-sm font-semibold text-warm-white transition hover:border-stone-blue hover:bg-stone-blue hover:text-deep-navy active:scale-[.97]"
+                      className="inline-flex items-center gap-2 rounded-full bg-stone-blue px-5 py-2.5 text-sm font-semibold text-deep-navy transition hover:bg-warm-white hover:text-deep-navy active:scale-[.97]"
                     >
                       Buka aplikasi email
                       <ArrowUpRight className="h-4 w-4" />
                     </a>
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="rounded-full border-2 border-warm-white/30 px-5 py-2.5 text-sm font-semibold text-warm-white transition hover:border-stone-blue hover:bg-stone-blue hover:text-deep-navy active:scale-[.97]"
+                    >
+                      Tulis pesan baru
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -414,35 +379,15 @@ export default function Contact() {
                     />
                   </div>
 
-                  {status === "error" && (
-                    <div
-                      role="alert"
-                      className="mt-5 border-2 border-warm-white bg-warm-white/[.08] p-4 text-xs leading-6 text-warm-white"
-                    >
-                      <p className="font-semibold">Pesan belum terkirim.</p>
-                      <p className="mt-1 text-warm-white/75">
-                        Koneksi ke layanan email sedang bermasalah. Coba kirim lagi, atau kirim
-                        lewat aplikasi email Anda.
-                      </p>
-                      <a
-                        href={lastMailto || `mailto:${contact.email}`}
-                        className="mt-2 inline-flex items-center gap-1.5 font-semibold text-stone-blue underline underline-offset-4 transition hover:text-warm-white"
-                      >
-                        Kirim lewat aplikasi email
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  )}
-
                   <button
                     type="submit"
-                    disabled={status === "sending"}
+                    disabled={status === "opening"}
                     className="group mt-6 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-stone-blue px-7 py-4 text-sm font-semibold text-deep-navy transition hover:bg-warm-white hover:text-deep-navy active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
                   >
-                    {status === "sending" ? (
+                    {status === "opening" ? (
                       <>
                         <SpinnerIcon className="h-4 w-4" />
-                        Mengirim pesan...
+                        Membuka aplikasi email...
                       </>
                     ) : (
                       <>
@@ -453,7 +398,7 @@ export default function Contact() {
                   </button>
 
                   <p className="mt-4 text-xs leading-6 text-warm-white/65" aria-live="polite">
-                    Pesan dikirim langsung ke {contact.email} melalui form ini.
+                    Pesan dikirim melalui aplikasi email Anda ke {contact.email}.
                   </p>
                 </form>
               )}
